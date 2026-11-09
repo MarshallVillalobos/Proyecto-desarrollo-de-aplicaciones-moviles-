@@ -47,7 +47,7 @@ fun NuevaNotaScreen(
     val estado by viewModel.estado.collectAsState()
     val coroutineScope = rememberCoroutineScope()
 
-    // Estado local para disparar la animación de éxito al guardar (IE 2.2.2)
+    // Estado local para disparar la animación de éxito al guardar
     var mostrarAnimacionExito by remember { mutableStateOf(false) }
 
     val articulo = estado.articulos.find {
@@ -89,7 +89,7 @@ fun NuevaNotaScreen(
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Bloque superior con la cita del artículo (Estilo Mockup con borde izquierdo azul)
+                // Bloque superior con la cita del artículo
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -171,7 +171,7 @@ fun NuevaNotaScreen(
                         .height(220.dp)
                 )
 
-                // Animación funcional de confirmación al guardar la nota (IE 2.2.2)
+                // Animación funcional de confirmación al guardar la nota
                 AnimatedVisibility(
                     visible = mostrarAnimacionExito,
                     enter = scaleIn() + fadeIn(),
@@ -205,7 +205,7 @@ fun NuevaNotaScreen(
                 }
             }
 
-            // Botones inferiores: Cancelar y Guardar (Mockup Pantalla 5)
+            // Botones inferiores: Cancelar y Guardar
             HorizontalDivider(color = BorderBeige, thickness = 1.dp)
             Row(
                 modifier = Modifier
