@@ -1,75 +1,63 @@
 package com.duoc.x.viewmodel
 
-import android.util.Patterns
-import androidx.lifecycle.ViewModel
-import com.duoc.x.model.LoginErrores
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.duoc.x.model.LoginUiState
+import com.duoc.x.repository.CodigoChRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class LoginViewModel : ViewModel() {
+class LoginViewModel(application: Application) : AndroidViewModel(application) {
+
+        private val repository = CodigoChRepository(application)
 
     private val _estado = MutableStateFlow(LoginUiState())
     val estado: StateFlow<LoginUiState> = _estado.asStateFlow()
 
-    // Actualiza el correo y limpia el error visual mientras el usuario escribe
     fun onCorreoChange(nuevoCorreo: String) {
-        _estado.update {
-            it.copy(
-                correo = nuevoCorreo,
-                errores = it.errores.copy(correo = null)
-            )
-        }
+        _estado.update { repository.actualizarCorreo(it, nuevoCorreo) }
     }
 
-    // Actualiza la contraseña y limpia el error visual mientras el usuario escribe
     fun onClaveChange(nuevaClave: String) {
-        _estado.update {
-            it.copy(
-                clave = nuevaClave,
-                errores = it.errores.copy(clave = null)
-            )
-        }
+        _estado.update { repository.actualizarClave(it, nuevaClave) }
     }
 
-    // Alterna la visibilidad de la contraseña
     fun alternarVisibilidadClave() {
-        _estado.update {
-            it.copy(claveVisible = !it.claveVisible)
+        _estado.update { repository.alternarVisibilidadClave(it) }
+    }
+
+    fun validarFormulario(correo: String, clave: String, resultado: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val (nuevoEstado, esValido) = repository.autenticarUsuario(
+                estadoActual = _estado.value,
+                correo = correo,
+                clave = clave
+            )
+            _estado.value = nuevoEstado
+            resultado(esValido)
         }
     }
 
-    // Validación  del formulario antes de permitir el acceso
-    fun validarFormulario(): Boolean {
-        val estadoActual = _estado.value
-
-        val errorCorreo = when {
-            estadoActual.correo.isBlank() -> "El correo electrónico es obligatorio"
-            !Patterns.EMAIL_ADDRESS.matcher(estadoActual.correo).matches() ->
-                "Ingresa un correo válido (ej. estudiante.derecho@duocuc.cl)"
-            else -> null
+    fun registrarUsuario(
+        correo: String,
+        clave: String,
+        onResultado: (Boolean) -> Unit
+    ) {
+        viewModelScope.launch {
+            val (nuevoEstado, creado) = repository.registrarUsuario(
+                estadoActual = _estado.value,
+                correo = correo,
+                clave = clave
+            )
+            _estado.value = nuevoEstado
+            onResultado(creado)
         }
-
-        val errorClave = when {
-            estadoActual.clave.isBlank() -> "La contraseña es obligatoria"
-            estadoActual.clave.length < 6 -> "La contraseña debe tener al menos 6 caracteres"
-            else -> null
-        }
-
-        val nuevosErrores = LoginErrores(
-            correo = errorCorreo,
-            clave = errorClave
-        )
-
-        val hayErrores = listOfNotNull(
-            nuevosErrores.correo,
-            nuevosErrores.clave
-        ).isNotEmpty()
-
-        _estado.update { it.copy(errores = nuevosErrores) }
-
-        return !hayErrores
     }
+
+
 }
+

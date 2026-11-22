@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -36,6 +37,7 @@ import com.duoc.x.viewmodel.LoginViewModel
 @Composable
 fun LoginScreen(
     onLoginSuccess: (String) -> Unit,
+    onDevClick: () -> Unit = {},
     viewModel: LoginViewModel = viewModel()
 ) {
     // Observamos el estado reactivo desde el LoginViewModel
@@ -53,7 +55,9 @@ fun LoginScreen(
         Surface(
             modifier = Modifier
                 .size(84.dp)
-                .shadow(elevation = 8.dp, shape = RoundedCornerShape(22.dp)),
+                .shadow(elevation = 8.dp, shape = RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(22.dp))
+                .clickable { onDevClick() },
             shape = RoundedCornerShape(22.dp),
             color = PrimaryNavy
         ) {
@@ -222,8 +226,10 @@ fun LoginScreen(
         // Botón principal: Iniciar sesión
         Button(
             onClick = {
-                if (viewModel.validarFormulario()) {
-                    onLoginSuccess(estado.correo)
+                viewModel.validarFormulario(estado.correo, estado.clave) { esValido ->
+                    if (esValido) {
+                        onLoginSuccess(estado.correo)
+                    }
                 }
             },
             shape = RoundedCornerShape(12.dp),
@@ -242,13 +248,15 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Enlace inferior: Crear cuenta (Autocompleta credenciales de prueba al tocarlo)
         Box(
             modifier = Modifier
                 .heightIn(min = 44.dp)
                 .clickable {
-                    viewModel.onCorreoChange("estudiante.derecho@duocuc.cl")
-                    viewModel.onClaveChange("duoc2025")
+                    viewModel.registrarUsuario(estado.correo, estado.clave) { creado ->
+                        if (creado) {
+                            onLoginSuccess(estado.correo)
+                        }
+                    }
                 },
             contentAlignment = Alignment.Center
         ) {

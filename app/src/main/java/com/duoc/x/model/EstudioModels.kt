@@ -1,24 +1,28 @@
 package com.duoc.x.model
 
+import com.google.gson.annotations.SerializedName
+
 // Modelo para cada ley o código en la pantalla de Normas
 data class NormaItem(
-    val id: String,
-    val titulo: String,
-    val descripcion: String,
-    val categoria: String
+    @SerializedName("codigo_id")
+    val id: String = "",
+    val titulo: String = "",
+    val descripcion: String = "",
+    val categoria: String = ""
 )
 
-// Modelo unificado para cada artículo legal, su estado de destacado y su nota
 data class ArticuloItem(
-    val id: String,
-    val normaTitulo: String,
-    val numero: String,
-    val extracto: String,
-    val contenido: String,
+    @SerializedName("id")
+    val xanoId: Int? = null,
+    @SerializedName("codigo_id")
+    val id: String = "",
+    val normaTitulo: String = "",
+    val numero: String = "",
+    val extracto: String = "",
+    val contenido: String = "",
     val esDestacado: Boolean = false,
     val nota: String = ""
 ) {
-    // indica si el artículo tiene nota
     val tieneNota: Boolean
         get() = nota.isNotBlank()
 }
