@@ -2,15 +2,21 @@ package com.duoc.x.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.duoc.x.model.NormaItem
@@ -46,10 +53,12 @@ fun NormasScreen(
         coincideBusqueda && coincideCategoria
     }
 
+    val primerNombre = estado.usuarioNombre.split(" ").firstOrNull().orEmpty().ifBlank { "Estudiante" }
+
     Scaffold(
         topBar = {
             CodigoChTopBar(
-                subtitle = "Código CH",
+                subtitle = "Código CH · Catálogo",
                 title = "Normas",
                 showBackButton = false,
                 onProfileClick = onProfileClick
@@ -69,33 +78,99 @@ fun NormasScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .background(BgApp)
-                .padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 1. Barra de búsqueda conectada al ViewModel
+            // Tarjeta resumen de bienvenida y estado de biblioteca
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = PrimaryNavy
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Hola, $primerNombre",
+                            fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp,
+                            color = CardWhite
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "${estado.normas.size} cuerpos legales · ${estado.articulos.size} artículos disponibles",
+                            fontSize = 12.sp,
+                            color = CardWhite.copy(alpha = 0.82f)
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = HighlightYellow
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.MenuBook,
+                                contentDescription = null,
+                                tint = TextMain,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Text(
+                                text = "Legislación",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextMain
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 1. Barra de búsqueda conectada al ViewModel con botón para limpiar
             OutlinedTextField(
                 value = estado.searchQuery,
                 onValueChange = viewModel::onSearchQueryChange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(CardWhite, shape = RoundedCornerShape(12.dp)),
+                modifier = Modifier.fillMaxWidth(),
                 placeholder = {
-                    Text("Buscar norma o materia...", color = TextMuted, fontSize = 14.sp)
+                    Text("Buscar código, ley o materia...", color = TextMuted, fontSize = 14.sp)
                 },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = "Buscar",
-                        tint = TextMuted
+                        tint = PrimaryNavy
                     )
                 },
+                trailingIcon = {
+                    if (estado.searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Limpiar búsqueda",
+                                tint = TextMuted
+                            )
+                        }
+                    }
+                },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = TextMain,
+                    unfocusedTextColor = TextMain,
                     focusedBorderColor = PrimaryNavy,
                     unfocusedBorderColor = BorderBeige,
                     focusedContainerColor = CardWhite,
-                    unfocusedContainerColor = CardWhite
+                    unfocusedContainerColor = CardWhite,
+                    cursorColor = PrimaryNavy
                 )
             )
 
@@ -111,7 +186,7 @@ fun NormasScreen(
                         shape = RoundedCornerShape(20.dp),
                         color = if (isSelected) PrimaryNavy else CardWhite,
                         border = if (isSelected) null else BorderStroke(1.dp, BorderBeige),
-                        modifier = Modifier.height(36.dp)
+                        modifier = Modifier.height(38.dp)
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
@@ -121,7 +196,7 @@ fun NormasScreen(
                                 text = cat,
                                 color = if (isSelected) CardWhite else TextMain,
                                 fontSize = 13.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                             )
                         }
                     }
@@ -136,11 +211,52 @@ fun NormasScreen(
                         .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "No se encontraron normas coincidentes.",
-                        color = TextMuted,
-                        fontSize = 14.sp
-                    )
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = CardWhite,
+                        border = BorderStroke(1.dp, BorderBeige),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.SearchOff,
+                                contentDescription = null,
+                                tint = TextMuted,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Text(
+                                text = "Sin normas coincidentes",
+                                fontFamily = FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = TextMain
+                            )
+                            Text(
+                                text = "Prueba con otro término de búsqueda o restablece los filtros de categoría.",
+                                color = TextMuted,
+                                fontSize = 13.sp,
+                                textAlign = TextAlign.Center
+                            )
+                            if (estado.searchQuery.isNotEmpty() || estado.selectedCategoria != "Todas") {
+                                TextButton(
+                                    onClick = {
+                                        viewModel.onSearchQueryChange("")
+                                        viewModel.onCategoriaSelected("Todas")
+                                    }
+                                ) {
+                                    Text(
+                                        text = "Restablecer filtros",
+                                        color = PrimaryNavy,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             } else {
                 LazyColumn(
@@ -148,9 +264,13 @@ fun NormasScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     items(normasFiltradas, key = { it.id }) { norma ->
+                        val cantidadArticulos = estado.articulos.count {
+                            it.normaTitulo.equals(norma.titulo, ignoreCase = true)
+                        }
                         NormaCardItem(
                             norma = norma,
-                            onClick = { onNormaClick(norma.titulo) } // Envía el título real
+                            cantidadArticulos = cantidadArticulos,
+                            onClick = { onNormaClick(norma.titulo) }
                         )
                     }
                 }
@@ -162,31 +282,85 @@ fun NormasScreen(
 @Composable
 fun NormaCardItem(
     norma: NormaItem,
+    cantidadArticulos: Int = 0,
     onClick: () -> Unit
 ) {
-    Card(
+    val iconoCategoria = when {
+        norma.categoria.contains("Constitu", ignoreCase = true) -> Icons.Outlined.AccountBalance
+        norma.categoria.contains("Laboral", ignoreCase = true) -> Icons.Outlined.WorkOutline
+        else -> Icons.Outlined.Gavel
+    }
+
+    Surface(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, BorderBeige, RoundedCornerShape(12.dp)),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = CardWhite,
+        border = BorderStroke(1.dp, BorderBeige),
+        shadowElevation = 1.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            // Ícono representativo del área legal
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = BadgeBlueBg,
+                modifier = Modifier.size(48.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = iconoCategoria,
+                        contentDescription = null,
+                        tint = PrimaryNavy,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (norma.categoria.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = BadgeBlueBg
+                        ) {
+                            Text(
+                                text = norma.categoria,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = PrimaryNavy,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = QuoteBg
+                    ) {
+                        Text(
+                            text = if (cantidadArticulos == 1) "1 artículo" else "$cantidadArticulos artículos",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = TextMuted,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
                 Text(
                     text = norma.titulo,
-                    fontSize = 17.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Serif,
                     color = TextMain
@@ -195,16 +369,24 @@ fun NormaCardItem(
                     text = norma.descripcion,
                     fontSize = 12.sp,
                     color = TextMuted,
-                    lineHeight = 16.sp
+                    lineHeight = 17.sp
                 )
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                contentDescription = "Ir a artículos",
-                tint = TextMuted,
-                modifier = Modifier.size(16.dp)
-            )
+
+            Surface(
+                shape = CircleShape,
+                color = BgApp,
+                modifier = Modifier.size(32.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                        contentDescription = "Ir a artículos",
+                        tint = PrimaryNavy,
+                        modifier = Modifier.size(13.dp)
+                    )
+                }
+            }
         }
     }
 }

@@ -2,6 +2,7 @@ package com.duoc.x.navigation
 
 sealed class Screen(val route: String) {
     data object Login : Screen("login")
+    data object Registro : Screen("registro")
     data object Normas : Screen("normas")
     data object MisEstudios : Screen("mis_estudios")
     data object Perfil : Screen("perfil")

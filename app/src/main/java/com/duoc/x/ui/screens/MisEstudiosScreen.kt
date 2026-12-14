@@ -11,13 +11,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.NoteAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.duoc.x.model.ArticuloItem
@@ -43,10 +48,13 @@ fun MisEstudiosScreen(
     // Estado para controlar el Modal de confirmación al eliminar una nota
     var articuloAEliminar by remember { mutableStateOf<ArticuloItem?>(null) }
 
+    val listaNotas = estado.articulos.filter { it.tieneNota }
+    val listaDestacados = estado.articulos.filter { it.esDestacado }
+
     val listaMostrada = if (tabSeleccionado == "Notas") {
-        estado.articulos.filter { it.tieneNota }
+        listaNotas
     } else {
-        estado.articulos.filter { it.esDestacado }
+        listaDestacados
     }
 
     // Modal (AlertDialog) para confirmar la eliminación de una nota
@@ -94,7 +102,7 @@ fun MisEstudiosScreen(
     Scaffold(
         topBar = {
             CodigoChTopBar(
-                subtitle = "Código CH",
+                subtitle = "Código CH · Cuaderno",
                 title = "Mis estudios",
                 showBackButton = false,
                 onProfileClick = onProfileClick
@@ -114,26 +122,32 @@ fun MisEstudiosScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .background(BgApp)
-                .padding(18.dp),
+                .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Fila de Chips: "Notas" y "Destacados" (Mockup Pantalla 6)
+            // Fila de pestañas con contador en tiempo real: "Notas" y "Destacados"
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                listOf("Notas", "Destacados").forEach { tab ->
+                listOf(
+                    "Notas" to listaNotas.size,
+                    "Destacados" to listaDestacados.size
+                ).forEach { (tab, cantidad) ->
                     val activo = tabSeleccionado == tab
                     Surface(
                         onClick = { tabSeleccionado = tab },
-                        shape = RoundedCornerShape(22.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = if (activo) PrimaryNavy else CardWhite,
                         border = BorderStroke(1.dp, if (activo) PrimaryNavy else BorderBeige),
-                        modifier = Modifier.height(44.dp)
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp)
                     ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.padding(horizontal = 18.dp)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(horizontal = 14.dp)
                         ) {
                             Text(
                                 text = tab,
@@ -141,6 +155,19 @@ fun MisEstudiosScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (activo) CardWhite else TextMain
                             )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (activo) CardWhite.copy(alpha = 0.2f) else BadgeBlueBg
+                            ) {
+                                Text(
+                                    text = cantidad.toString(),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (activo) CardWhite else PrimaryNavy,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -153,24 +180,73 @@ fun MisEstudiosScreen(
                         .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = if (tabSeleccionado == "Notas") {
-                            "Aún no tienes notas guardadas."
-                        } else {
-                            "Aún no tienes artículos destacados."
-                        },
-                        color = TextMuted,
-                        fontSize = 14.sp
-                    )
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = CardWhite,
+                        border = BorderStroke(1.dp, BorderBeige),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (tabSeleccionado == "Notas") {
+                                    Icons.Outlined.NoteAlt
+                                } else {
+                                    Icons.Outlined.BookmarkBorder
+                                },
+                                contentDescription = null,
+                                tint = PrimaryNavy,
+                                modifier = Modifier.size(38.dp)
+                            )
+                            Text(
+                                text = if (tabSeleccionado == "Notas") {
+                                    "Aún no tienes notas guardadas"
+                                } else {
+                                    "Aún no tienes artículos destacados"
+                                },
+                                fontFamily = FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 17.sp,
+                                color = TextMain,
+                                textAlign = TextAlign.Center
+                            )
+                            Text(
+                                text = if (tabSeleccionado == "Notas") {
+                                    "Abre cualquier artículo legal y presiona «Agregar nota» para registrar tus apuntes de estudio."
+                                } else {
+                                    "Marca artículos importantes con «Destacar» durante tu lectura para repasarlos aquí."
+                                },
+                                color = TextMuted,
+                                fontSize = 13.sp,
+                                textAlign = TextAlign.Center,
+                                lineHeight = 18.sp
+                            )
+                            OutlinedButton(
+                                onClick = onNavigateToNormas,
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, PrimaryNavy)
+                            ) {
+                                Text(
+                                    text = "Explorar normas",
+                                    color = PrimaryNavy,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
                 }
             } else {
                 LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(listaMostrada, key = { it.id }) { articulo ->
                         EstudioCardItem(
                             articulo = articulo,
+                            mostrarEnModoNota = tabSeleccionado == "Notas",
                             onClick = { onArticuloClick(articulo.normaTitulo, articulo.numero) },
                             onShareClick = {
                                 // Recurso Nativo 2: Compartir/Exportar apunte legal con Intent nativo
@@ -204,6 +280,7 @@ fun MisEstudiosScreen(
 @Composable
 fun EstudioCardItem(
     articulo: ArticuloItem,
+    mostrarEnModoNota: Boolean = true,
     onClick: () -> Unit,
     onShareClick: () -> Unit,
     onDeleteNoteClick: (() -> Unit)?
@@ -211,7 +288,7 @@ fun EstudioCardItem(
     val ambosActivos = articulo.tieneNota && articulo.esDestacado
     val textoInsignia = when {
         ambosActivos -> "Nota + destacado"
-        articulo.tieneNota -> "Nota"
+        articulo.tieneNota -> "Nota de estudio"
         else -> "Destacado"
     }
     val fondoInsignia = if (ambosActivos || !articulo.tieneNota) HighlightYellow else BadgeBlueBg
@@ -221,29 +298,31 @@ fun EstudioCardItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         color = CardWhite,
-        border = BorderStroke(1.dp, BorderBeige)
+        border = BorderStroke(1.dp, BorderBeige),
+        shadowElevation = 1.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = articulo.normaTitulo,
                         fontSize = 11.sp,
-                        color = TextMuted
+                        fontWeight = FontWeight.SemiBold,
+                        color = PrimaryNavy
                     )
                     Text(
                         text = articulo.numero,
                         fontFamily = FontFamily.Serif,
-                        fontSize = 18.sp,
+                        fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextMain
                     )
@@ -271,32 +350,65 @@ fun EstudioCardItem(
                                 imageVector = Icons.Default.DeleteOutline,
                                 contentDescription = "Eliminar nota",
                                 tint = DangerRed,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(19.dp)
                             )
                         }
                     }
                 }
             }
 
-            Text(
-                text = if (articulo.tieneNota) articulo.nota else articulo.extracto,
-                fontSize = 13.sp,
-                color = TextMain,
-                lineHeight = 19.sp
-            )
+            if (articulo.extracto.isNotBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = QuoteBg.copy(alpha = 0.7f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "\"${articulo.extracto}\"",
+                        fontFamily = FontFamily.Serif,
+                        fontStyle = FontStyle.Italic,
+                        fontSize = 12.sp,
+                        color = TextMuted,
+                        maxLines = if (mostrarEnModoNota && articulo.tieneNota) 2 else 3,
+                        overflow = TextOverflow.Ellipsis,
+                        lineHeight = 17.sp,
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+            }
 
-            Spacer(modifier = Modifier.height(2.dp))
-
-            Surface(
-                shape = RoundedCornerShape(6.dp),
-                color = fondoInsignia
-            ) {
+            if (articulo.tieneNota) {
                 Text(
-                    text = textoInsignia,
+                    text = articulo.nota,
+                    fontSize = 14.sp,
+                    color = TextMain,
+                    lineHeight = 20.sp
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = fondoInsignia
+                ) {
+                    Text(
+                        text = textoInsignia,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colorTextoInsignia,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                    )
+                }
+
+                Text(
+                    text = "Abrir artículo →",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = colorTextoInsignia,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    color = PrimaryNavy
                 )
             }
         }

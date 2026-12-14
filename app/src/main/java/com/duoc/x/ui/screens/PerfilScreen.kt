@@ -52,6 +52,9 @@ fun PerfilScreen(
     // Estado para mostrar u ocultar el Modal de confirmación al cerrar sesión
     var mostrarModalCerrarSesion by remember { mutableStateOf(false) }
 
+    val totalNotas = estado.articulos.count { it.tieneNota }
+    val totalDestacados = estado.articulos.count { it.esDestacado }
+
     // Lanzador de permisos en tiempo de ejecución para Notificaciones (Android 13+)
     val permisoNotificacionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -113,7 +116,7 @@ fun PerfilScreen(
     Scaffold(
         topBar = {
             CodigoChTopBar(
-                subtitle = "Código CH",
+                subtitle = "Código CH · Cuenta",
                 title = "Perfil",
                 showBackButton = true,
                 isProfileScreen = true,
@@ -139,17 +142,18 @@ fun PerfilScreen(
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 1. Tarjeta de Avatar y Datos del Estudiante
+            // 1. Tarjeta de Avatar, Datos del Estudiante y Resumen de Estudio
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = CardWhite,
-                border = BorderStroke(1.dp, BorderBeige)
+                border = BorderStroke(1.dp, BorderBeige),
+                shadowElevation = 1.dp
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 24.dp, horizontal = 16.dp),
+                        .padding(vertical = 22.dp, horizontal = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Avatar circular con iniciales
@@ -162,9 +166,9 @@ fun PerfilScreen(
 
                     Surface(
                         shape = CircleShape,
-                        color = BadgeBlueBg,
-                        border = BorderStroke(2.dp, PrimaryNavy),
-                        modifier = Modifier.size(76.dp)
+                        color = PrimaryNavy,
+                        border = BorderStroke(2.dp, HighlightYellow),
+                        modifier = Modifier.size(78.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
@@ -172,7 +176,7 @@ fun PerfilScreen(
                                 fontFamily = FontFamily.Serif,
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = PrimaryNavy
+                                color = CardWhite
                             )
                         }
                     }
@@ -182,7 +186,7 @@ fun PerfilScreen(
                     Text(
                         text = estado.usuarioNombre,
                         fontFamily = FontFamily.Serif,
-                        fontSize = 20.sp,
+                        fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextMain,
                         textAlign = TextAlign.Center
@@ -199,7 +203,7 @@ fun PerfilScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = BadgeBlueBg
                     ) {
                         Text(
@@ -207,39 +211,79 @@ fun PerfilScreen(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = PrimaryNavy,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                         )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                    HorizontalDivider(color = BorderBeige.copy(alpha = 0.8f))
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Indicadores rápidos de actividad de estudio
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        PerfilEstadisticaItem(valor = estado.normas.size.toString(), etiqueta = "Normas")
+                        PerfilEstadisticaItem(valor = totalNotas.toString(), etiqueta = "Notas")
+                        PerfilEstadisticaItem(valor = totalDestacados.toString(), etiqueta = "Destacados")
                     }
                 }
             }
 
-            // 2. Tarjeta de Preferencia de lectura con deslizador (A- / A+)
+            // 2. Tarjeta de Preferencia de lectura con deslizador (A- / A+) y vista previa
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = CardWhite,
-                border = BorderStroke(1.dp, BorderBeige)
+                border = BorderStroke(1.dp, BorderBeige),
+                shadowElevation = 1.dp
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    val etiquetaTamano = when {
+                        estado.fontSizeSp <= 14 -> "Pequeño"
+                        estado.fontSizeSp <= 18 -> "Mediano"
+                        else -> "Grande"
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Preferencia de lectura",
+                            fontFamily = FontFamily.Serif,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextMain
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = BadgeBlueBg
+                        ) {
+                            Text(
+                                text = "$etiquetaTamano · ${estado.fontSizeSp} sp",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryNavy,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+
                     Text(
-                        text = "Preferencia de lectura",
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextMain
-                    )
-                    Text(
-                        text = "Tamaño de letra predeterminado para los artículos",
+                        text = "Tamaño de letra predeterminado para la lectura de artículos",
                         fontSize = 13.sp,
                         color = TextMuted
                     )
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = CardWhite,
+                        color = BgApp.copy(alpha = 0.55f),
                         border = BorderStroke(1.dp, BorderBeige),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -255,9 +299,9 @@ fun PerfilScreen(
                                 enabled = estado.fontSizeSp > 12,
                                 shape = RoundedCornerShape(10.dp),
                                 border = BorderStroke(1.dp, BorderBeige),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = BgApp),
+                                colors = ButtonDefaults.outlinedButtonColors(containerColor = CardWhite),
                                 contentPadding = PaddingValues(0.dp),
-                                modifier = Modifier.size(44.dp)
+                                modifier = Modifier.size(42.dp)
                             ) {
                                 Text("A−", fontWeight = FontWeight.Bold, color = TextMain, fontSize = 14.sp)
                             }
@@ -282,38 +326,40 @@ fun PerfilScreen(
                                 enabled = estado.fontSizeSp < 28,
                                 shape = RoundedCornerShape(10.dp),
                                 border = BorderStroke(1.dp, BorderBeige),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = BgApp),
+                                colors = ButtonDefaults.outlinedButtonColors(containerColor = CardWhite),
                                 contentPadding = PaddingValues(0.dp),
-                                modifier = Modifier.size(44.dp)
+                                modifier = Modifier.size(42.dp)
                             ) {
                                 Text("A+", fontWeight = FontWeight.Bold, color = TextMain, fontSize = 16.sp)
                             }
                         }
                     }
 
-                    val etiquetaTamano = when {
-                        estado.fontSizeSp <= 14 -> "Pequeño"
-                        estado.fontSizeSp <= 18 -> "Mediano"
-                        else -> "Grande"
-                    }
-
-                    Text(
-                        text = "Actual: $etiquetaTamano (${estado.fontSizeSp} sp)",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = PrimaryNavy,
-                        textAlign = TextAlign.End,
+                    // Muestra tipográfica en vivo
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = QuoteBg,
                         modifier = Modifier.fillMaxWidth()
-                    )
+                    ) {
+                        Text(
+                            text = "Art. 1. La ley es una declaración de la voluntad soberana...",
+                            fontFamily = FontFamily.Serif,
+                            fontSize = estado.fontSizeSp.sp,
+                            lineHeight = (estado.fontSizeSp + 7).sp,
+                            color = TextMain,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
                 }
             }
 
             // 3. Tarjeta de Recurso Nativo : Recordatorio de estudio
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = CardWhite,
-                border = BorderStroke(1.dp, BorderBeige)
+                border = BorderStroke(1.dp, BorderBeige),
+                shadowElevation = 1.dp
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -371,8 +417,6 @@ fun PerfilScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
-
             // 4. Botón inferior: Cerrar sesión (Abre el Modal de confirmación)
             OutlinedButton(
                 onClick = { mostrarModalCerrarSesion = true },
@@ -394,6 +438,27 @@ fun PerfilScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun PerfilEstadisticaItem(
+    valor: String,
+    etiqueta: String
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = valor,
+            fontFamily = FontFamily.Serif,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            color = PrimaryNavy
+        )
+        Text(
+            text = etiqueta,
+            fontSize = 12.sp,
+            color = TextMuted
+        )
     }
 }
 

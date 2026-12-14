@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -47,6 +48,7 @@ fun LecturaScreen(
     }
 
     val esDestacado = articulo?.esDestacado ?: false
+    val tieneNota = articulo?.tieneNota ?: false
     val contenidoArticulo = articulo?.contenido ?: "Contenido del artículo no disponible."
 
     // Animación de transición de color al destacar el artículo
@@ -86,7 +88,7 @@ fun LecturaScreen(
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 // Control de tamaño de fuente (A- / A+) conectado al ViewModel
                 Surface(
@@ -103,12 +105,19 @@ fun LecturaScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Tamaño de letra",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = TextMuted
-                        )
+                        Column {
+                            Text(
+                                text = "Tamaño de lectura",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TextMain
+                            )
+                            Text(
+                                text = "Ajuste adaptativo",
+                                fontSize = 11.sp,
+                                color = TextMuted
+                            )
+                        }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -120,15 +129,21 @@ fun LecturaScreen(
                                 shape = RoundedCornerShape(8.dp),
                                 border = BorderStroke(1.dp, BorderBeige)
                             ) {
-                                Text("A-", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextMain)
+                                Text("A−", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextMain)
                             }
 
-                            Text(
-                                text = "${estado.fontSizeSp} sp",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryNavy
-                            )
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = BadgeBlueBg
+                            ) {
+                                Text(
+                                    text = "${estado.fontSizeSp} sp",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PrimaryNavy,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
 
                             OutlinedButton(
                                 onClick = viewModel::aumentarFuente,
@@ -144,13 +159,12 @@ fun LecturaScreen(
                 }
 
                 // Tarjeta contenedora con la lectura del artículo
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(1.dp, BorderBeige, RoundedCornerShape(12.dp)),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = CardWhite),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = CardWhite,
+                    border = BorderStroke(1.dp, BorderBeige),
+                    shadowElevation = 1.dp
                 ) {
                     Column(
                         modifier = Modifier
@@ -158,28 +172,113 @@ fun LecturaScreen(
                             .padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = articuloNumero.ifEmpty { "Artículo" },
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            color = TextMain
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = normaNombre,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = PrimaryNavy
+                                )
+                                Text(
+                                    text = articuloNumero.ifEmpty { "Artículo" },
+                                    fontSize = 22.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.Serif,
+                                    color = TextMain
+                                )
+                            }
+
+                            if (esDestacado) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = HighlightYellow
+                                ) {
+                                    Text(
+                                        text = "Destacado",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextMain,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
 
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(
                                     color = colorFondoTexto,
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = RoundedCornerShape(10.dp)
                                 )
-                                .padding(14.dp)
+                                .padding(16.dp)
                         ) {
                             Text(
                                 text = contenidoArticulo,
                                 fontSize = estado.fontSizeSp.sp,
-                                lineHeight = (estado.fontSizeSp + 8).sp,
+                                lineHeight = (estado.fontSizeSp + 9).sp,
                                 fontFamily = FontFamily.Serif,
+                                color = TextMain
+                            )
+                        }
+                    }
+                }
+
+                // Vista previa del apunte personal si el artículo ya tiene una nota guardada
+                if (articulo != null && articulo.tieneNota) {
+                    Surface(
+                        onClick = {
+                            viewModel.prepararBorradorNota(normaNombre, articuloNumero)
+                            onAgregarNotaClick()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = BadgeBlueBg,
+                        border = BorderStroke(1.dp, PrimaryNavy.copy(alpha = 0.3f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.StickyNote2,
+                                        contentDescription = null,
+                                        tint = PrimaryNavy,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = "Tu apunte de estudio",
+                                        fontFamily = FontFamily.Serif,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp,
+                                        color = PrimaryNavy
+                                    )
+                                }
+                                Text(
+                                    text = "Tocar para editar",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = PrimaryNavy
+                                )
+                            }
+                            Text(
+                                text = articulo.nota,
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp,
                                 color = TextMain
                             )
                         }
@@ -187,7 +286,7 @@ fun LecturaScreen(
                 }
             }
 
-            // Barra inferior con acciones rápidas: Destacar / Agregar nota
+            // Barra inferior con acciones rápidas: Destacar / Agregar o Editar nota
             HorizontalDivider(color = BorderBeige, thickness = 1.dp)
             Row(
                 modifier = Modifier
@@ -242,7 +341,7 @@ fun LecturaScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Agregar nota",
+                        text = if (tieneNota) "Editar nota" else "Agregar nota",
                         color = CardWhite,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp

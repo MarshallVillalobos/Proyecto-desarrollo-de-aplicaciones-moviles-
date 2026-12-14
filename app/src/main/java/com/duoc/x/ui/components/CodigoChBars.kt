@@ -30,62 +30,84 @@ fun CodigoChTopBar(
     title: String,
     showBackButton: Boolean = false,
     isProfileScreen: Boolean = false,
+    showProfileButton: Boolean = true,
     onBackClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
-    Column(modifier = Modifier.background(BgApp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (showBackButton) {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver atrás",
-                            tint = TextMain
+    Surface(
+        color = CardWhite,
+        shadowElevation = 1.dp
+    ) {
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    if (showBackButton) {
+                        Surface(
+                            onClick = onBackClick,
+                            shape = CircleShape,
+                            color = BgApp,
+                            border = BorderStroke(1.dp, BorderBeige),
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Volver atrás",
+                                    tint = PrimaryNavy,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                    }
+                    Column {
+                        Text(
+                            text = subtitle.uppercase(),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.8.sp,
+                            color = PrimaryNavy.copy(alpha = 0.75f)
+                        )
+                        Text(
+                            text = title,
+                            fontSize = if (showBackButton) 20.sp else 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Serif,
+                            color = TextMain
                         )
                     }
-                    Spacer(modifier = Modifier.width(4.dp))
                 }
-                Column {
-                    Text(
-                        text = subtitle,
-                        fontSize = 11.sp,
-                        color = TextMuted
-                    )
-                    Text(
-                        text = title,
-                        fontSize = if (showBackButton) 20.sp else 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Serif,
-                        color = TextMain
-                    )
-                }
-            }
 
-            // Botón circular de Perfil en la esquina superior derecha
-            Surface(
-                onClick = onProfileClick,
-                shape = CircleShape,
-                color = if (isProfileScreen) PrimaryNavy else CardWhite,
-                border = BorderStroke(1.5.dp, PrimaryNavy),
-                modifier = Modifier.size(44.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
-                        contentDescription = "Abrir perfil",
-                        tint = if (isProfileScreen) CardWhite else PrimaryNavy
-                    )
+                if (showProfileButton) {
+                    // Botón circular de Perfil en la esquina superior derecha
+                    Surface(
+                        onClick = onProfileClick,
+                        shape = CircleShape,
+                        color = if (isProfileScreen) PrimaryNavy else BgApp,
+                        border = BorderStroke(1.5.dp, PrimaryNavy),
+                        modifier = Modifier.size(42.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.Person,
+                                contentDescription = "Abrir perfil",
+                                tint = if (isProfileScreen) CardWhite else PrimaryNavy
+                            )
+                        }
+                    }
                 }
             }
+            HorizontalDivider(color = BorderBeige, thickness = 1.dp)
         }
-        HorizontalDivider(color = BorderBeige, thickness = 1.dp)
     }
 }
 

@@ -145,11 +145,18 @@ fun NuevaNotaScreen(
                         }
                     },
                     supportingText = {
-                        estado.errorNota?.let { mensajeError ->
+                        val mensajeError = estado.errorNota
+                        if (mensajeError != null) {
                             Text(
                                 text = mensajeError,
                                 color = DangerRed,
                                 fontSize = 12.sp
+                            )
+                        } else {
+                            Text(
+                                text = "${estado.borradorNota.length} caracteres",
+                                color = TextMuted,
+                                fontSize = 11.sp
                             )
                         }
                     },
@@ -210,7 +217,7 @@ fun NuevaNotaScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(BgApp)
+                    .background(CardWhite)
                     .padding(horizontal = 18.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {

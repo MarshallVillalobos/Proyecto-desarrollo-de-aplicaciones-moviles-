@@ -12,25 +12,35 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = PrimaryNavy,
+    onPrimary = CardWhite,
+    primaryContainer = BadgeBlueBg,
+    onPrimaryContainer = PrimaryNavy,
+    secondary = HighlightYellow,
+    onSecondary = TextMain,
+    background = BgApp,
+    onBackground = TextMain,
+    surface = CardWhite,
+    onSurface = TextMain,
+    onSurfaceVariant = TextMuted,
+    outline = BorderBeige,
+    error = DangerRed
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = PrimaryNavy,
+    onPrimary = CardWhite,
+    primaryContainer = BadgeBlueBg,
+    onPrimaryContainer = PrimaryNavy,
+    secondary = HighlightYellow,
+    onSecondary = TextMain,
+    background = BgApp,
+    onBackground = TextMain,
+    surface = CardWhite,
+    onSurface = TextMain,
+    onSurfaceVariant = TextMuted,
+    outline = BorderBeige,
+    error = DangerRed
 )
 
 @Composable

@@ -28,9 +28,18 @@ fun AppNavigation() {
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
                 },
+                onCrearCuentaClick = {
+                    navController.navigate(Screen.Registro.route)
+                },
                 onDevClick = {
                     navController.navigate(Screen.Dev.route)
                 }
+            )
+        }
+        // 1.b Pantalla Crear Usuario (Demostrativa)
+        composable(route = Screen.Registro.route) {
+            RegistroScreen(
+                onBackClick = { navController.popBackStack() }
             )
         }
         composable(Screen.Dev.route) {

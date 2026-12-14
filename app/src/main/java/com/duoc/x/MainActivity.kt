@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import com.duoc.x.navigation.AppNavigation
+import com.duoc.x.ui.theme.BgApp
 import com.duoc.x.ui.theme.CasoSemestralTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,7 +19,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CasoSemestralTheme(dynamicColor = false) {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = BgApp
+                ) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
                         AppNavigation()
                     }

@@ -2,7 +2,6 @@ package com.duoc.x.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,10 +47,13 @@ fun ArticulosScreen(
         it.normaTitulo.equals(normaNombre, ignoreCase = true)
     }
 
+    val totalDestacados = listaArticulos.count { it.esDestacado }
+    val totalConNota = listaArticulos.count { it.tieneNota }
+
     Scaffold(
         topBar = {
             CodigoChTopBar(
-                subtitle = "Normas",
+                subtitle = "Normas · Cuerpo legal",
                 title = normaNombre.ifEmpty { "Norma Legal" },
                 showBackButton = true,
                 onBackClick = onBackClick,
@@ -65,19 +69,115 @@ fun ArticulosScreen(
         },
         containerColor = BgApp
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .background(BgApp)
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(listaArticulos, key = { it.id }) { articulo ->
-                ArticuloCardItem(
-                    articulo = articulo,
-                    onClick = { onArticuloClick(articulo.numero) }
-                )
+            // Franja resumen del cuerpo legal seleccionado
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = CardWhite,
+                border = BorderStroke(1.dp, BorderBeige)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${listaArticulos.size} artículos cargados",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = PrimaryNavy
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = BadgeBlueBg
+                        ) {
+                            Text(
+                                text = "$totalConNota notas",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = PrimaryNavy,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = HighlightYellow
+                        ) {
+                            Text(
+                                text = "$totalDestacados destacados",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TextMain,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (listaArticulos.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = CardWhite,
+                        border = BorderStroke(1.dp, BorderBeige),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Description,
+                                contentDescription = null,
+                                tint = TextMuted,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Text(
+                                text = "Sin artículos disponibles",
+                                fontFamily = FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = TextMain
+                            )
+                            Text(
+                                text = "Este cuerpo legal aún no registra artículos sincronizados.",
+                                fontSize = 13.sp,
+                                color = TextMuted,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(listaArticulos, key = { it.id }) { articulo ->
+                        ArticuloCardItem(
+                            articulo = articulo,
+                            onClick = { onArticuloClick(articulo.numero) }
+                        )
+                    }
+                }
             }
         }
     }
@@ -88,20 +188,22 @@ fun ArticuloCardItem(
     articulo: ArticuloItem,
     onClick: () -> Unit
 ) {
-    Card(
+    Surface(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, BorderBeige, RoundedCornerShape(12.dp)),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = CardWhite,
+        border = BorderStroke(
+            width = if (articulo.esDestacado) 1.5.dp else 1.dp,
+            color = if (articulo.esDestacado) PrimaryNavy.copy(alpha = 0.45f) else BorderBeige
+        ),
+        shadowElevation = 1.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -110,7 +212,7 @@ fun ArticuloCardItem(
             ) {
                 Text(
                     text = articulo.numero,
-                    fontSize = 18.sp,
+                    fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Serif,
                     color = TextMain
@@ -120,6 +222,21 @@ fun ArticuloCardItem(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    if (articulo.esDestacado) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = HighlightYellow
+                        ) {
+                            Text(
+                                text = "Destacado",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TextMain,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+
                     if (articulo.tieneNota) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
@@ -151,29 +268,35 @@ fun ArticuloCardItem(
                         imageVector = if (articulo.esDestacado) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                         contentDescription = "Estado destacado",
                         tint = if (articulo.esDestacado) PrimaryNavy else TextMuted,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                 }
             }
 
-            Text(
-                text = articulo.extracto,
-                fontSize = 13.sp,
-                color = TextMuted,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                lineHeight = 18.sp
-            )
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = if (articulo.esDestacado) HighlightYellow.copy(alpha = 0.35f) else QuoteBg.copy(alpha = 0.6f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = articulo.extracto,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 13.sp,
+                    color = TextMain.copy(alpha = 0.88f),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    lineHeight = 19.sp,
+                    modifier = Modifier.padding(10.dp)
+                )
+            }
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Leer completo",
+                    text = "Leer artículo completo",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = PrimaryNavy
